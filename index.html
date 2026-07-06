@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سامانه هوشمند بیوگرافی</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            background: #0f172a;
+            color: #f8fafc;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .active-tab {
+            color: #6366f1;
+            background: rgba(99, 102, 241, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 select-none overflow-x-hidden">
+
+    <div id="app" class="max-w-md mx-auto px-4 pt-6">
+        
+        <section id="view-home" class="view-section space-y-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <span class="text-xs text-indigo-400 font-medium tracking-wide block mb-1">خوش آمدید</span>
+                    <h1 class="text-2xl font-black bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">مشاهیر و نخبگان</h1>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                    👑
+                </div>
+            </div>
+
+            <div class="relative w-full pt-4">
+                <div class="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-400 pt-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <input type="text" id="search-input" oninput="renderHome()" placeholder="جستجوی نام فرد، تخصص یا کلیدواژه..." class="w-full glass-card text-white placeholder-slate-400 rounded-2xl pr-12 pl-4 py-4 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-sm shadow-xl">
+            </div>
+
+            <div class="space-y-2">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">دسته بندی ها</h3>
+                <div id="home-categories" class="flex gap-2 overflow-x-auto custom-scrollbar py-1 whitespace-nowrap">
+                    </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex justify-between items-center px-1">
+                    <h3 class="text-sm font-bold text-slate-300">لیست افراد</h3>
+                    <span id="items-count" class="text-xs text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-full font-medium"></span>
+                </div>
+                <div id="biographies-list" class="space-y-4 min-h-[300px]">
+                    </div>
+            </div>
+        </section>
+
+        <section id="view-about" class="view-section hidden space-y-6 animate-fade-in">
+            <h1 class="text-2xl font-black bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">درباره ما</h1>
+            
+            <div class="glass-card rounded-3xl p-6 space-y-6 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-24 h-24 bg-indigo-500/10 rounded-full blur-xl"></div>
+                
+                <div class="border-b border-slate-700/50 pb-4">
+                    <span class="text-xs text-indigo-400 block mb-1">مدیریت مجموعه</span>
+                    <h2 id="display-manager" class="text-lg font-bold text-white"></h2>
+                </div>
+
+                <div class="border-b border-slate-700/50 pb-4">
+                    <span class="text-xs text-indigo-400 block mb-1">توسعه‌دهنده سیستم</span>
+                    <h2 id="display-developer" class="text-lg font-bold text-slate-200"></h2>
+                </div>
+
+                <div>
+                    <span class="text-xs text-indigo-400 block mb-1">درباره پلتفرم</span>
+                    <p id="display-desc" class="text-sm text-slate-400 leading-relaxed text-justify"></p>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-5 space-y-4 border border-dashed border-slate-700">
+                <span class="text-xs font-bold text-amber-400 flex items-center gap-1">
+                    ⚙️ پنل ویرایش سریع اطلاعات پایه
+                </span>
+                <input type="text" id="edit-manager" placeholder="نام مدیر" class="w-full bg-slate-800/80 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-white">
+                <input type="text" id="edit-developer" placeholder="نام توسعه‌دهنده" class="w-full bg-slate-800/80 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-white">
+                <textarea id="edit-desc" rows="3" placeholder="توضیحات سایت..." class="w-full bg-slate-800/80 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-white resize-none"></textarea>
+                <button onclick="saveAboutData()" class="w-full bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white rounded-xl py-3 text-sm font-medium transition-all active:scale-95 shadow-lg shadow-indigo-600/20">
+                    به‌روزرسانی اطلاعات
+                </button>
+            </div>
+        </section>
+
+        <section id="view-admin" class="view-section hidden space-y-6">
+            <h1 class="text-2xl font-black bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">مدیریت سیستم</h1>
+
+            <div class="glass-card rounded-3xl p-5 space-y-4 shadow-xl">
+                <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                    <span class="p-1 rounded-lg bg-emerald-500/10 text-emerald-400 text-xs">📂</span> مدیریت دسته‌بندی‌ها
+                </h2>
+                <div class="flex gap-2">
+                    <input type="text" id="new-cat-input" placeholder="عنوان دسته بندی جدید..." class="flex-1 bg-slate-800/80 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-white">
+                    <button onclick="addCategory()" class="bg-emerald-600 hover:bg-emerald-500 px-4 rounded-xl text-white font-medium text-sm transition-all active:scale-95">+</button>
+                </div>
+                <div id="admin-categories-list" class="flex flex-wrap gap-2 pt-2">
+                    </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-5 space-y-4 shadow-xl">
+                <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                    <span class="p-1 rounded-lg bg-indigo-500/10 text-indigo-400 text-xs">👤</span> افزودن فرد جدید
+                </h2>
+                
+                <div class="space-y-3">
+                    <input type="text" id="person-name" placeholder="نام و نام خانوادگی" class="w-full bg-slate-800/80 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-white">
+                    
+                    <select id="person-category" class="w-full bg-slate-800/80 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-white">
+                        </select>
+
+                    <div class="relative w-full h-12 bg-slate-800/80 rounded-xl flex items-center justify-between px-4 border border-slate-700 overflow-hidden">
+                        <span id="file-status" class="text-xs text-slate-400">انتخاب تصویر پرتره</span>
+                        <button class="bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 text-xs px-3 py-1.5 rounded-lg font-medium">آپلود فایـل</button>
+                        <input type="file" id="person-image" accept="image/*" onchange="handleImageUpload(event)" class="absolute inset-0 opacity-0 cursor-pointer">
+                    </div>
+
+                    <textarea id="person-bio" rows="4" placeholder="خلاصه زندگینامه و سوابق فرد..." class="w-full bg-slate-800/80 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-white resize-none"></textarea>
+                </div>
+
+                <button onclick="addBiography()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl py-3.5 text-sm font-medium transition-all active:scale-95 shadow-lg shadow-indigo-600/20">
+                    ذخیره و انتشار در سایت
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <nav class="fixed bottom-0 inset-x-0 bg-slate-900/90 backdrop-blur-xl border-t border-slate-800/80 px-6 py-2 z-50 max-w-md mx-auto flex justify-between items-center shadow-2xl">
+        <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 py-2 px-4 rounded-xl text-slate-400 transition-all active:scale-90 active-tab">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span class="text-[10px] font-medium">خانه</span>
+        </button>
+
+        <button onclick="switchTab('about')" id="nav-about" class="flex flex-col items-center gap-1 py-2 px-4 rounded-xl text-slate-400 transition-all active:scale-90">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="text-[10px] font-medium">درباره ما</span>
+        </button>
+
+        <button onclick="switchTab('admin')" id="nav-admin" class="flex flex-col items-center gap-1 py-2 px-4 rounded-xl text-slate-400 transition-all active:scale-90">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span class="text-[10px] font-medium">مدیریت</span>
+        </button>
+    </nav>
+
+    <script>
+        // System Databases Init
+        let categories = JSON.parse(localStorage.getItem('bio_categories')) || [
+            "دین و روحانیت", "اقتصاد و تجارت", "سینما و تئاتر", "علم و فناوری", "شعر و ادبیات"
+        ];
+
+        let aboutData = JSON.parse(localStorage.getItem('bio_about')) || {
+            manager: "امیرحسین سالاری",
+            developer: "تیم توسعه آلفا",
+            description: "این سامانه یک بستر هوشمند، کاملاً بهینه شده برای پلتفرم موبایل و مدرن است که با هدف معرفی، بررسی و ثبت آثار ماندگار نخبگان، هنرمندان، دانشمندان و افراد تأثیرگذار در تاریخ معاصر و کهن طراحی گردیده است."
+        };
+
+        let biographies = JSON.parse(localStorage.getItem('bio_data')) || [
+            {
+                id: 1,
+                name: "استاد ابوعلی سینا",
+                category: "علم و فناوری",
+                bio: "پزشک، ریاضی‌دان، منجم، فیزیک‌دان، شیمی‌دان، جغرافی‌دان، زمین‌شناس، شاعر، منطق‌دان، فیلسوف بزرگ ایرانی و از مشهورترین و تاثیرگذارترینِ فیلسوفان و دانشمندان جهان اسلام است. کتاب القانون فی الطب وی تا قرن‌ها در اروپا تدریس می‌شد.",
+                image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100' height='100' fill='%236366f1'/><text x='50%' y='55%' font-family='sans-serif' font-size='14' fill='white' text-anchor='middle'>پروفایل نمونه</text></svg>"
+            }
+        ];
+
+        let selectedCategoryFilter = "همه";
+        let currentUploadedImageBase64 = "";
+
+        // Navigation Engine
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active-tab'));
+            document.getElementById(`nav-${tabId}`).classList.add('active-tab');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if(tabId === 'home') renderHome();
+            if(tabId === 'about') renderAbout();
+            if(tabId === 'admin') renderAdmin();
+        }
+
+        // Home Rendering Engine
+        function renderHome() {
+            const searchVal = document.getElementById('search-input').value.trim().toLowerCase();
+            
+            // Render Filters Slider
+            const catContainer = document.getElementById('home-categories');
+            catContainer.innerHTML = `<button onclick="filterCategory('همه')" class="px-4 py-2 rounded-xl text-xs font-medium transition-all ${selectedCategoryFilter === 'همه' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-800 text-slate-400'}">همه</button>`;
+            
+            categories.forEach(cat => {
+                const isActive = selectedCategoryFilter === cat;
+                catContainer.innerHTML += `<button onclick="filterCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs font-medium transition-all ${isActive ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-800 text-slate-400'}">${cat}</button>`;
+            });
+
+            // Filter Dataset
+            const filteredData = biographies.filter(item => {
+                const matchesSearch = item.name.toLowerCase().includes(searchVal) || item.bio.toLowerCase().includes(searchVal);
+                const matchesCat = (selectedCategoryFilter === "همه") || (item.category === selectedCategoryFilter);
+                return matchesSearch && matchesCat;
+            });
+
+            document.getElementById('items-count').innerText = `${filteredData.length} فرد ثبت شده`;
+
+            // Render Biography Feed Cards
+            const listContainer = document.getElementById('biographies-list');
+            listContainer.innerHTML = "";
+
+            if(filteredData.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-12 text-slate-500 space-y-2">
+                        <span class="text-3xl">🔍</span>
+                        <p class="text-xs">هیچ فردی با این مشخصات یافت نشد.</p>
+                    </div>`;
+                return;
+            }
+
+            filteredData.reverse().forEach(person => {
+                listContainer.innerHTML += `
+                    <div class="glass-card rounded-2xl p-4 flex gap-4 items-start transition-all duration-300 hover:border-slate-600">
+                        <img src="${person.image || 'https://via.placeholder.com/150'}" alt="${person.name}" class="w-20 h-20 rounded-xl object-cover bg-slate-800 flex-shrink-0 border border-slate-700">
+                        <div class="space-y-1.5 flex-1 min-w-0">
+                            <div class="flex justify-between items-center">
+                                <h4 class="text-sm font-bold text-white truncate">${person.name}</h4>
+                                <span class="text-[10px] bg-slate-800 text-indigo-400 px-2 py-0.5 rounded-md border border-slate-700/60">${person.category}</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed text-justify line-clamp-3">${person.bio}</p>
+                            <button onclick="toggleExpand(this)" class="text-[11px] text-indigo-400 font-medium block pt-1">مشاهده کامل زندگی‌نامه</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function toggleExpand(btn) {
+            const p = btn.previousElementSibling;
+            if(p.classList.contains('line-clamp-3')) {
+                p.classList.remove('line-clamp-3');
+                btn.innerText = "بستن متن";
+            } else {
+                p.classList.add('line-clamp-3');
+                btn.innerText = "مشاهده کامل زندگی‌نامه";
+            }
+        }
+
+        function filterCategory(catName) {
+            selectedCategoryFilter = catName;
+            renderHome();
+        }
+
+        // About Rendering Engine
+        function renderAbout() {
+            document.getElementById('display-manager').innerText = aboutData.manager;
+            document.getElementById('display-developer').innerText = aboutData.developer;
+            document.getElementById('display-desc').innerText = aboutData.description;
+
+            document.getElementById('edit-manager').value = aboutData.manager;
+            document.getElementById('edit-developer').value = aboutData.developer;
+            document.getElementById('edit-desc').value = aboutData.description;
+        }
+
+        function saveAboutData() {
+            aboutData.manager = document.getElementById('edit-manager').value.trim();
+            aboutData.developer = document.getElementById('edit-developer').value.trim();
+            aboutData.description = document.getElementById('edit-desc').value.trim();
+            
+            localStorage.setItem('bio_about', JSON.stringify(aboutData));
+            renderAbout();
+            alert('اطلاعات پایه سایت با موفقیت بروزرسانی شد.');
+        }
+
+        // Admin Rendering Engine
+        function renderAdmin() {
+            // Dropdown List Selection update
+            const selectContainer = document.getElementById('person-category');
+            selectContainer.innerHTML = "";
+            categories.forEach(cat => {
+                selectContainer.innerHTML += `<option value="${cat}">${cat}</option>`;
+            });
+
+            // Admin category management list update
+            const adminCatList = document.getElementById('admin-categories-list');
+            adminCatList.innerHTML = "";
+            categories.forEach((cat, index) => {
+                adminCatList.innerHTML += `
+                    <span class="inline-flex items-center gap-1.5 bg-slate-800 text-slate-300 px-3 py-1.5 rounded-xl text-xs border border-slate-700">
+                        ${cat}
+                        <button onclick="deleteCategory(${index})" class="text-rose-400 hover:text-rose-500 font-bold ml-0.5 text-sm">×</button>
+                    </span>`;
+            });
+        }
+
+        function addCategory() {
+            const input = document.getElementById('new-cat-input');
+            const val = input.value.trim();
+            if(!val) return;
+            
+            if(categories.includes(val)) {
+                alert('این دسته‌بندی در حال حاضر وجود دارد.');
+                return;
+            }
+
+            categories.push(val);
+            localStorage.setItem('bio_categories', J
